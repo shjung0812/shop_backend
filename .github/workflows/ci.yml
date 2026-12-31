@@ -51,9 +51,10 @@ jobs:
 
   image:  # 이미지 job. 이미지를 빌드해 GHCR 에 올립니다
     # TODO 3-1: 검사 job check 가 통과한 뒤에 시작하게 합니다. 형식: needs: 먼저 성공해야 하는 job 의 이름
+    needs: check
     # TODO 3-2: false 를 지우고, main 에 push 했을 때만 실행하는 조건을 적습니다. PR 을 병합하는 것도 main 에 push 하는 것입니다
     # 이벤트가 push 인가: github.event_name == 'push'   브랜치가 main 인가: github.ref == 'refs/heads/main'   두 조건을 모두 만족: 조건 && 조건
-    if: false
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
@@ -80,7 +81,8 @@ jobs:
         # 만든 이미지를 GHCR 에 올리는 명령
         #   docker push $IMAGE:$GITHUB_SHA
         run: |
-          echo "TODO 3-3 을 채웁니다"
+          docker build --build-arg GIT_SHA=$GITHUB_SHA -t $IMAGE:$GITHUB_SHA .
+          docker push $IMAGE:$GITHUB_SHA
 
   deploy:  # 배포 job. VM 이 새 이미지를 받아 실행합니다
     needs: image  # image 를 건너뛰거나 실패하면 deploy 도 실행하지 않습니다
@@ -121,6 +123,8 @@ jobs:
             #   docker compose pull app
             # 이미지가 바뀐 컨테이너를 새로 만들어 실행하는 명령
             #   docker compose up -d
+            docker compose pull app
+            docker compose up -d
 
             docker compose restart nginx  # 바뀐 nginx.conf 를 다시 읽습니다
 
