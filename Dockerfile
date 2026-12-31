@@ -41,4 +41,4 @@ USER shop
 # TODO 1-3: 컨테이너를 시작할 때 실행할 명령을 적습니다. 명령은 uvicorn app.main:app --host 0.0.0.0 --port 8000 입니다
 # 형식: CMD ["낱말", "낱말", ...]. 띄어쓰기로 나뉜 낱말마다 큰따옴표로 묶습니다
 # --host 0.0.0.0: 컨테이너 밖에서 온 요청도 받습니다. 적지 않으면 컨테이너 안에서 보낸 요청만 받습니다
-CMD ["uvicorn","app.main:app"," --host","0.0.0.0"," --port", "8000"]
+CMD ["uvicorn","app.main:app","--host","0.0.0.0","--port", "8000"]
